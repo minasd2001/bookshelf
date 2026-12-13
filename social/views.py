@@ -8,6 +8,10 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth.models import User
 from django.urls import reverse
 from django.contrib import messages
+from django.core.paginator import Paginator
+from django.http import Http404
+from .models import ShelfEntry
+
 
 @login_required
 @require_POST
@@ -23,6 +27,19 @@ def shelf_set(request, book_id):
             pass  # a tampered value is ignored; the page simply reloads
     return redirect("book_detail", pk=book.pk)
 
+def shelf_detail(request, username, status):
+    owner = get_object_or_404(User, username=username)
+    if status not in ShelfEntry.Status.values:
+        raise Http404
+    entries = services.shelf_entries(owner, status)
+    page = Paginator(entries, 24).get_page(request.GET.get("page"))
+    return render(request, "accounts/shelf_detail.html", {
+        "owner": owner,
+        "label": ShelfEntry.Status(status).label,
+        "page": page,
+    })
+
+
 @login_required
 @require_POST
 def review_save(request, book_id):
@@ -36,6 +53,7 @@ def review_save(request, book_id):
         messages.success(request, "Your review was saved.")
     else:
         messages.error(request, "Please choose a star rating.")
+    
     return redirect("book_detail", pk=book.pk)
 
 @login_required

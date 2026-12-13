@@ -34,13 +34,19 @@
 
   <div class="section-head"><h2>Bookshelves</h2></div>
 
-  {% for label, shelf_books in shelves %}
+  {% for shelf in shelves %}
     <div class="mb-4">
-      <h3 class="h5 mb-3">{{ label }} <span class="shelf-count">{{ shelf_books|length }}</span></h3>
-      {% if shelf_books %}
-        <div class="row g-3">
-          {% for book in shelf_books %}
-            <div class="col-4 col-md-3 col-lg-2">
+      <div class="d-flex align-items-baseline justify-content-between mb-3">
+        <h3 class="h5 mb-0">{{ shelf.label }} <span class="shelf-count">{{ shelf.total }}</span></h3>
+        {% if shelf.total > shelf.books|length %}
+          <a href="{% url 'shelf_detail' owner.username shelf.value %}" class="small">See all &rarr;</a>
+        {% endif %}
+      </div>
+
+      {% if shelf.books %}
+        <div class="row row-cols-3 row-cols-md-5 g-3">
+          {% for book in shelf.books %}
+            <div class="col">
               <a href="{% url 'book_detail' book.pk %}" class="book-card" title="{{ book.title }}">
                 <div class="book-cover">
                   {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}">{% else %}<div class="no-cover small">{{ book.title }}</div>{% endif %}

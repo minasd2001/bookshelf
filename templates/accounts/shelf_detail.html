@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ label }} | {{ owner.username }}{% endblock %}
+
+{% block content %}
+<div class="pb-5">
+  <h1 class="page-title">{{ label }}</h1>
+  <p class="mb-4">
+    <a href="{% url 'profile_detail' owner.username %}" class="text-muted">&laquo; {{ owner.username }}</a>
+    <span class="text-muted"> · {{ page.paginator.count }} book{{ page.paginator.count|pluralize }}</span>
+  </p>
+
+  <div class="row row-cols-3 row-cols-md-4 row-cols-lg-6 g-4">
+    {% for entry in page %}
+      <div class="col">
+        <a href="{% url 'book_detail' entry.book.pk %}" class="book-card">
+          <div class="book-cover">
+            {% if entry.book.cover_url %}<img src="{{ entry.book.cover_url }}" alt="Cover of {{ entry.book.title }}">{% else %}<div class="no-cover small">No cover</div>{% endif %}
+          </div>
+          <div class="book-ledge"></div>
+          <div class="book-title">{{ entry.book.title }}</div>
+        </a>
+      </div>
+    {% empty %}
+      <p class="text-muted">Nothing here yet.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="d-flex justify-content-between align-items-center my-4">
+      {% if page.has_previous %}<a class="btn-ink-outline btn-small" href="?page={{ page.previous_page_number }}">&laquo; Previous</a>{% else %}<span></span>{% endif %}
+      <span class="text-muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn-ink-outline btn-small" href="?page={{ page.next_page_number }}">Next &raquo;</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

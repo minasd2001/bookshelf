@@ -24,18 +24,26 @@ def shelf_status(user, book):
     return entry.status if entry else None
 
 
-def shelves_for(user):
-    """Return [(label, [books]), ...] in shelf order, for the profile page."""
-    entries = (
-        ShelfEntry.objects.filter(user=user)
+def shelves_for(user, preview=5):
+    shelves = []
+    for value, label in ShelfEntry.Status.choices:
+        entries = ShelfEntry.objects.filter(user=user, status=value)
+        latest = entries.select_related("book").order_by("-updated")[:preview]
+        shelves.append({
+            "value": value,
+            "label": label,
+            "books": [e.book for e in latest],
+            "total": entries.count(),
+        })
+    return shelves
+
+
+def shelf_entries(user, status):
+    return (
+        ShelfEntry.objects.filter(user=user, status=status)
         .select_related("book")
         .order_by("-updated")
     )
-    grouped = {value: [] for value in ShelfEntry.Status.values}
-    for entry in entries:
-        grouped[entry.status].append(entry.book)
-    return [(label, grouped[value]) for value, label in ShelfEntry.Status.choices]
-
 
 def save_review(user, book, rating, text):
     review,_ = Review.objects.update_or_create(

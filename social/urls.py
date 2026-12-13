@@ -10,4 +10,5 @@ urlpatterns = [
     path("unfollow/<str:username>/", views.unfollow_user ,name="unfollow_user"),
     path("people/<str:username>/followers/", views.followers_list, name="followers_list"),
     path("people/<str:username>/following/", views.following_list, name="following_list"),
+    path("people/<str:username>/shelf/<str:status>/", views.shelf_detail, name="shelf_detail"),
 ]
