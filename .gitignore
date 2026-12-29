@@ -7,4 +7,5 @@ __pycache__/
 media/
 data/*.csv
 .vscode/
+db/
 "@ | Set-Content -Encoding ascii .gitignore
