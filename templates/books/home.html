@@ -36,22 +36,25 @@
   </div>
 {% endif %}
 
-<div class="section-head">
-  <h2>Popular books</h2>
-  <span>What readers are shelving right now</span>
-</div>
 
-<div class="row g-4 pb-5">
-  {% for book in books %}
-    <div class="col-6 col-md-4 col-lg-2">
-      <a href="{% url 'book_detail' book.pk %}" class="book-card">
-        <div class="book-cover">
-          {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}">{% else %}<div class="no-cover">No cover</div>{% endif %}
-        </div>
-        <div class="book-ledge"></div>
-        <div class="book-title">{{ book.title }}</div>
-      </a>
-    </div>
-  {% endfor %}
-</div>
+{% if not recs %}
+  <div class="section-head">
+    <h2>Popular books</h2>
+    <span>What readers are shelving right now</span>
+  </div>
+
+  <div class="row g-4 pb-5">
+    {% for book in books %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <a href="{% url 'book_detail' book.pk %}" class="book-card">
+          <div class="book-cover">
+            {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="Cover of {{ book.title }}">{% else %}<div class="no-cover">No cover</div>{% endif %}
+          </div>
+          <div class="book-ledge"></div>
+          <div class="book-title">{{ book.title }}</div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
 {% endblock %}
