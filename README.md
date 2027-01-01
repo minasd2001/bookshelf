@@ -94,6 +94,34 @@ Open http://127.0.0.1:8000/.
 
 Demo readers are named `reader_<id>` and share the password `demo12345`. That is acceptable for a local demo only. Creating thousands of demo readers takes a few minutes and makes the database file much larger; use a smaller `--users` value for a faster start.
 
+### Run with Docker
+
+Requires Docker Desktop (or Docker Engine with Compose).
+
+1. Put the dataset files (`books.csv`, `book_tags.csv`, `tags.csv`, `ratings.csv`, `to_read.csv`) in a folder named `data/`, and create an empty folder named `db/`.
+2. Build and start the site:
+
+   ```bash
+   docker compose up --build
+   ```
+
+3. In a second terminal, create the admin account and the data:
+
+   ```bash
+   docker compose exec web python manage.py createsuperuser
+   docker compose exec web python manage.py import_books
+   docker compose exec web python manage.py seed_demo --users 5000
+   ```
+
+4. Open http://127.0.0.1:8000/.
+
+How it is set up:
+
+- `Dockerfile` builds a Python 3.13 image, installs `requirements.txt`, and on start runs the migrations and the development server.
+- `docker-compose.yml` publishes port 8000 and mounts three folders from your computer: `db/` (the SQLite database), `media/` (uploaded avatars) and `data/` (the dataset). The data stays outside the image and survives restarts.
+- After changing the code, rebuild with `docker compose up --build`.
+- Stop the site with `docker compose down`.
+
 ## Management commands
 
 | Command | Purpose |
