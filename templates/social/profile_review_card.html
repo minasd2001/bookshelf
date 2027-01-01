@@ -1,0 +1,9 @@
+<div class="review-card">
+  <div class="review-head">
+    <a class="who" href="{% url 'book_detail' review.book.pk %}">{{ review.book.title }}</a>
+    <span class="review-stars">{{ review.stars }}</span>
+    <span class="review-date">{{ review.created|date:"j M Y" }}</span>
+  </div>
+  <p class="review-text{% if review.text|length > 280 %} clamp{% endif %}">{{ review.text|linebreaksbr }}</p>
+  {% if review.text|length > 280 %}<button type="button" class="more-btn">See more</button>{% endif %}
+</div>

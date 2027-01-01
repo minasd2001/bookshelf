@@ -64,18 +64,41 @@
 
   <div class="section-head"><h2>Reviews</h2></div>
 
-  {% for review in reviews %}
-    <div class="review-card">
-      <div class="review-head">
-        <a class="who" href="{% url 'book_detail' review.book.pk %}">{{ review.book.title }}</a>
-        <span class="review-stars">{{ review.stars }}</span>
-        <span class="review-date">{{ review.created|date:"j M Y" }}</span>
-      </div>
-      <p class="review-text">{{ review.text|linebreaksbr }}</p>
-    </div>
+  {% for review in reviews|slice:":3" %}
+    {% include "social/profile_review_card.html" %}
   {% empty %}
     <p class="text-muted">No written reviews yet.</p>
   {% endfor %}
 
+  {% if reviews|length > 3 %}
+    <details class="all-reviews">
+      <summary>See all {{ reviews|length }} reviews</summary>
+      {% for review in reviews|slice:"3:" %}
+        {% include "social/profile_review_card.html" %}
+      {% endfor %}
+    </details>
+  {% endif %}
+
+  
+  {% if recs %}
+    <div class="recs-panel">
+      <div class="section-head"><h2>Random recommendarions for you</h2></div>
+      <div class="row g-4">
+        {% for rec in recs %}
+          <div class="col-6 col-md-4 col-lg-2">
+            <a href="{% url 'book_detail' rec.pk %}" class="book-card">
+              <div class="book-cover">
+                {% if rec.cover_url %}<img src="{{ rec.cover_url }}" alt="Cover of {{ rec.title }}">{% else %}<div class="no-cover">No cover</div>{% endif %}
+              </div>
+              <div class="book-ledge"></div>
+              <div class="book-title">{{ rec.title }}</div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
 </div>
 {% endblock %}
+

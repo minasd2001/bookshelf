@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from django.db.models import Avg, Count, ExpressionWrapper, F, FloatField
 from social import services
 from typing import Protocol
+import random
+
 
 @dataclass
 class Suggestion:
@@ -15,6 +17,14 @@ class Strategy(Protocol):
     weight: float
 
     def suggest(self, user, exclude_ids, limit) -> list[Suggestion]: ...
+
+class RandomStrategy:
+    def suggest(self, user, exclude_ids, limit):
+        books = (
+                    Book.objects
+                        .exclude(pk__in=exclude_ids))
+        
+        return [Suggestion(b)for b in books]
 
 
 class FreindsLikedStrategy:
@@ -118,3 +128,11 @@ class Recommender:
 
 def default_recommender():
     return Recommender([FreindsLikedStrategy(), GenresLikedStrategy(),PopularStrategy()])
+
+
+
+def RandomSuggest(user, limit=12):
+    exclude_ids = seen_ids(user)
+    ids = list(Book.objects.exclude(pk__in=exclude_ids).values_list("pk", flat=True))
+    picked = random.sample(ids, min(len(ids), limit))
+    return [b for b in Book.objects.filter(pk__in=picked)]

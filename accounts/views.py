@@ -10,6 +10,7 @@ from social.services import reviews_by_user, shelves_for
 from social.services import (
     followers_of, following_ids, following_of, reviews_by_user, shelves_for,
 )
+from social import recommendations
 from django.core.paginator import Paginator
 # Create your views here.
 
@@ -28,6 +29,8 @@ def register(request):
 def profile_detail(request, username):
     profile = get_object_or_404(Profile, user__username=username)
     owner = profile.user
+    recs = recommendations.RandomSuggest(request.user) if owner == request.user else None
+
     return render(
         request,
         "accounts/profile.html",
@@ -39,6 +42,7 @@ def profile_detail(request, username):
             "following_ids": following_ids(request.user),
             "followers_count": followers_of(owner).count(),
             "following_count": following_of(owner).count(),
+            "recs" : recs,
         },
     )
 
